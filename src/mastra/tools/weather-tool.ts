@@ -22,9 +22,10 @@ interface WeatherResponse {
 
 export const weatherTool = createTool({
   id: 'get-weather',
-  description: 'Get current weather for a location',
+  description: 'Get current weather for a location. Specify a language when appropriate.',
   inputSchema: z.object({
     location: z.string().describe('City name'),
+    language: z.string().optional().describe('Language code'),
   }),
   outputSchema: z.object({
     temperature: z.number(),
@@ -36,12 +37,12 @@ export const weatherTool = createTool({
     location: z.string(),
   }),
   execute: async ({ context }) => {
-    return await getWeather(context.location);
+    return await getWeather(context.location, context.language);
   },
 });
 
-const getWeather = async (location: string) => {
-  const geocodingUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(location)}&count=1`;
+const getWeather = async (location: string, language?: string) => {
+  const geocodingUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(location)}${language ? `&language=${language}` : ''}&count=1`;
   const geocodingResponse = await fetch(geocodingUrl);
   const geocodingData = (await geocodingResponse.json()) as GeocodingResponse;
 
